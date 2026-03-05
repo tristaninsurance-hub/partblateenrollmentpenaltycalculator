@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medicare 2026 Part B Late Enrollment Penalty Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body { font-family: Arial, sans-serif; background:#fff; margin:0; padding:20px; color:#000; }
+  .container { max-width:800px; margin:auto; }
+  h1 { text-align:center; color:#2C817E; margin-bottom:20px; }
+  .section { border:1px solid #ccc; border-radius:8px; padding:20px; margin-bottom:25px; }
+  label { font-weight:bold; display:block; margin-top:10px; }
+  input[type=number] { width:100%; padding:10px; margin-top:6px; font-size:16px; }
+  .helper { margin-top:8px; color:#444; font-size:14px; }
+  .notes { margin-top:18px; font-size:14px; line-height:1.45; }
+  .notes h3 { margin:0 0 8px 0; color:#000; font-size:16px; }
+  .estimate-note { color:#b00020; font-weight:bold; margin-top:10px; }
+  .result { margin-top:16px; background:#f7f7f7; padding:15px; border-radius:6px; }
+  .row { display:flex; justify-content:space-between; margin:8px 0; gap:16px; }
+  .label { font-weight:bold; }
+  .value { color:#2C817E; font-weight:bold; }
+  .error { color:#b00020; margin-top:10px; font-size:14px; min-height:20px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h1>Medicare 2026 Part B Late Enrollment Penalty Calculator</h1>
+
+  <div class="section">
+    <label for="monthsNoCoverage">Months without Part B or creditable health insurance coverage</label>
+    <input
+      type="number"
+      id="monthsNoCoverage"
+      min="0"
+      step="1"
+      placeholder="Enter whole number of months"
+    >
+    <div class="helper">
+      Formula: 10% of the monthly Part B premium for each full 12-month period,
+      rounded to the nearest $0.10.
+    </div>
+    <div class="error" id="errorMsg"></div>
+
+    <div class="result">
+      <div class="row"><span class="label">Standard Part B Premium (2026)</span><span class="value" id="basePremiumDisplay">$202.90</span></div>
+      <div class="row"><span class="label">Full 12-Month Periods</span><span class="value" id="periodsDisplay">0</span></div>
+      <div class="row"><span class="label">Estimated Monthly Penalty for 2026</span><span class="value" id="penaltyDisplay">$0.00</span></div>
+    </div>
+
+    <div class="notes">
+      <h3>Part B Penalty Explained</h3>
+      <p>
+        The Part B penalty is calculated by taking 10% of the monthly Part B premium and multiplying it by the number of 12 months periods someone has gone without creditable health insurance coverage.
+      </p>
+      <p class="estimate-note">
+        *This tool is an estimate only and may not be exact.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Update this each year when CMS publishes a new standard Part B premium.
+  const standardPartBPremium = 202.90;
+
+  const monthsEl = document.getElementById('monthsNoCoverage');
+  const basePremiumDisplayEl = document.getElementById('basePremiumDisplay');
+  const periodsDisplayEl = document.getElementById('periodsDisplay');
+  const penaltyDisplayEl = document.getElementById('penaltyDisplay');
+  const errorMsgEl = document.getElementById('errorMsg');
+
+  basePremiumDisplayEl.textContent = `$${standardPartBPremium.toFixed(2)}`;
+
+  function roundToNearestTenth(value) {
+    return Math.round(value * 10) / 10;
+  }
+
+  function calculatePenalty() {
+    const raw = monthsEl.value.trim();
+
+    if (raw === '') {
+      periodsDisplayEl.textContent = '0';
+      penaltyDisplayEl.textContent = '$0.00';
+      errorMsgEl.textContent = '';
+      return;
+    }
+
+    const months = Number(raw);
+
+    if (!Number.isFinite(months) || months < 0 || !Number.isInteger(months)) {
+      periodsDisplayEl.textContent = '0';
+      penaltyDisplayEl.textContent = '$0.00';
+      errorMsgEl.textContent = 'Please enter a whole number of months (0 or greater).';
+      return;
+    }
+
+    errorMsgEl.textContent = '';
+
+    const fullYearPeriods = Math.floor(months / 12);
+    const rawPenalty = standardPartBPremium * (fullYearPeriods * 0.10);
+    const roundedPenalty = roundToNearestTenth(rawPenalty);
+
+    periodsDisplayEl.textContent = String(fullYearPeriods);
+    penaltyDisplayEl.textContent = `$${roundedPenalty.toFixed(2)}`;
+  }
+
+  monthsEl.addEventListener('input', calculatePenalty);
+</script>
+</body>
+</html>
